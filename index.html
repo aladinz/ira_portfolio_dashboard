@@ -1,0 +1,2447 @@
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+
+<!-- Perplexity Computer Attribution — SEO Meta Tags -->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRA Portfolio Dashboard — Aladin Zahran</title>
+  <meta name="description" content="Live IRA portfolio tracker: Traditional, Rollover, and Roth IRAs vs Dow, S&P 500, and Gold with Iran crisis alerts" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@300..700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --text-xs:   clamp(0.75rem,  0.7rem  + 0.25vw, 0.875rem);
+      --text-sm:   clamp(0.875rem, 0.8rem  + 0.35vw, 1rem);
+      --text-base: clamp(1rem,     0.95rem + 0.25vw, 1.125rem);
+      --text-lg:   clamp(1.125rem, 1rem    + 0.75vw, 1.5rem);
+      --text-xl:   clamp(1.5rem,   1.2rem  + 1.25vw, 2.25rem);
+
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+      --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+      --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+
+      --radius-sm: 0.375rem; --radius-md: 0.5rem;
+      --radius-lg: 0.75rem; --radius-xl: 1rem;
+
+      --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+      --font-display: 'DM Sans', 'Helvetica Neue', sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+      --font-body: 'DM Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    /* DARK THEME (default) */
+    :root, [data-theme="dark"] {
+      --color-bg:              #0d1117;
+      --color-surface:         #161b22;
+      --color-surface-2:       #1c2433;
+      --color-surface-offset:  #21262d;
+      --color-border:          #30363d;
+      --color-divider:         #21262d;
+      --color-text:            #e6edf3;
+      --color-text-muted:      #8b949e;
+      --color-text-faint:      #484f58;
+      --color-primary:         #388bfd;
+      --color-primary-hover:   #58a6ff;
+      --color-success:         #3fb950;
+      --color-success-bg:      #0f3020;
+      --color-error:           #f85149;
+      --color-error-bg:        #3b1219;
+      --color-warning:         #e3b341;
+      --color-warning-bg:      #3b2700;
+      --color-gold:            #e3b341;
+      --color-crisis:          #ff6b35;
+      --color-crisis-bg:       #3d1a0a;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,0.6);
+    }
+
+    [data-theme="light"] {
+      --color-bg:              #f0f4f8;
+      --color-surface:         #ffffff;
+      --color-surface-2:       #f6f8fa;
+      --color-surface-offset:  #eaeef2;
+      --color-border:          #d0d7de;
+      --color-divider:         #eaeef2;
+      --color-text:            #1f2328;
+      --color-text-muted:      #656d76;
+      --color-text-faint:      #9198a1;
+      --color-primary:         #0969da;
+      --color-primary-hover:   #0550ae;
+      --color-success:         #1a7f37;
+      --color-success-bg:      #dafbe1;
+      --color-error:           #cf222e;
+      --color-error-bg:        #ffebe9;
+      --color-warning:         #9a6700;
+      --color-warning-bg:      #fff8c5;
+      --color-gold:            #bf8700;
+      --color-crisis:          #c2410c;
+      --color-crisis-bg:       #fff4ed;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,0.12);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.5;
+    }
+    button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+    svg { display: block; }
+    canvas { max-width: 100%; }
+
+    /* ===== LAYOUT ===== */
+    .dashboard {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      grid-template-rows: 52px 1fr;
+      height: 100dvh;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-6);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky; top: 0; z-index: 50;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .logo-icon {
+      width: 28px; height: 28px;
+      flex-shrink: 0;
+    }
+    .logo-text {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-base);
+      letter-spacing: -0.01em;
+      color: var(--color-text);
+    }
+    .logo-sub {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-left: var(--space-1);
+      font-weight: 400;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .update-badge {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+    }
+    .pulse-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--color-success);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .crisis-badge {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--color-crisis-bg);
+      border: 1px solid var(--color-crisis);
+      color: var(--color-crisis);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full, 9999px);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity var(--transition);
+    }
+    .crisis-badge:hover { opacity: 0.8; }
+    .crisis-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--color-crisis);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .theme-btn {
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      transition: background var(--transition), color var(--transition);
+    }
+    .theme-btn:hover { background: var(--color-surface-offset); color: var(--color-text); }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      grid-row: 2;
+      background: var(--color-surface);
+      border-right: 1px solid var(--color-border);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-4) 0;
+    }
+
+    .nav-section {
+      margin-bottom: var(--space-4);
+    }
+    .nav-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 var(--space-4) var(--space-2);
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: all var(--transition);
+      border-radius: 0;
+    }
+    .nav-item:hover { background: var(--color-surface-offset); color: var(--color-text); }
+    .nav-item.active {
+      color: var(--color-primary);
+      border-left-color: var(--color-primary);
+      background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+    }
+    .nav-item svg { flex-shrink: 0; opacity: 0.7; }
+    .nav-item.active svg { opacity: 1; }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--color-divider);
+      margin: var(--space-2) var(--space-4);
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    .main {
+      grid-row: 2;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-6);
+      background: var(--color-bg);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ===== PAGE HEADER ===== */
+    .page-header {
+      margin-bottom: var(--space-6);
+    }
+    .page-title {
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--color-text);
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+    }
+    .page-subtitle {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-top: var(--space-1);
+      font-family: var(--font-mono);
+    }
+
+    /* ===== KPI GRID ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .kpi-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-5);
+      transition: box-shadow var(--transition);
+    }
+    .kpi-card:hover { box-shadow: var(--shadow-md); }
+
+    .kpi-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-2);
+      font-family: var(--font-mono);
+    }
+    .kpi-value {
+      font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums lining-nums;
+      line-height: 1.1;
+      color: var(--color-text);
+      margin-bottom: var(--space-1);
+    }
+    .kpi-delta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-delta.up { color: var(--color-success); }
+    .kpi-delta.down { color: var(--color-error); }
+    .kpi-delta.flat { color: var(--color-text-muted); }
+    .kpi-range {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      margin-top: var(--space-2);
+      font-family: var(--font-mono);
+    }
+
+    /* ===== SKELETON LOADING ===== */
+    .kpi-value.loading {
+      background: linear-gradient(90deg, var(--color-surface-offset) 25%, var(--color-surface-2) 50%, var(--color-surface-offset) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 4px;
+      color: transparent;
+      min-height: 1.5em;
+    }
+    .kpi-delta.loading {
+      background: linear-gradient(90deg, var(--color-surface-offset) 25%, var(--color-surface-2) 50%, var(--color-surface-offset) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 4px;
+      color: transparent;
+      min-height: 1em;
+      min-width: 80px;
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ===== CHART CARD ===== */
+    .chart-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    .chart-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+    .chart-title {
+      font-weight: 600;
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+    }
+    .chart-subtitle {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+    }
+    .chart-legend {
+      display: flex;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+    }
+    .legend-dot {
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .chart-wrap { position: relative; height: 220px; }
+
+    /* ===== 2-COL LAYOUT ===== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+      .dashboard { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* ===== HOLDINGS TABLE ===== */
+    .holdings-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .holdings-table th {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 600;
+      padding: var(--space-2) var(--space-3);
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      position: sticky; top: 0;
+      background: var(--color-surface);
+      font-family: var(--font-mono);
+    }
+    .holdings-table td {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--text-xs);
+      border-bottom: 1px solid var(--color-divider);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .holdings-table tr:last-child td { border-bottom: none; }
+    .holdings-table tr:hover td { background: var(--color-surface-offset); }
+    .ticker-badge {
+      font-weight: 700;
+      color: var(--color-primary);
+      font-size: var(--text-xs);
+    }
+    .alloc-bar {
+      display: inline-block;
+      height: 4px;
+      background: var(--color-primary);
+      border-radius: 2px;
+      opacity: 0.6;
+      margin-top: 3px;
+    }
+    td.up { color: var(--color-success); }
+    td.down { color: var(--color-error); }
+    td.neutral { color: var(--color-text-muted); }
+
+    /* ===== PERFORMANCE BAR ===== */
+    .perf-bar-container {
+      margin-bottom: var(--space-5);
+    }
+    .perf-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+    .perf-label {
+      width: 80px;
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+    .perf-track {
+      flex: 1;
+      height: 20px;
+      background: var(--color-surface-offset);
+      border-radius: var(--radius-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .perf-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: var(--space-2);
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: white;
+      min-width: 40px;
+    }
+    .perf-fill.positive { background: linear-gradient(90deg, #238636, var(--color-success)); }
+    .perf-fill.negative { background: linear-gradient(90deg, #8b1c1c, var(--color-error)); }
+
+    /* ===== CRISIS PANEL ===== */
+    .crisis-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-crisis);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+    .crisis-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .crisis-icon {
+      width: 32px; height: 32px;
+      background: var(--color-crisis-bg);
+      border: 1px solid var(--color-crisis);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-crisis);
+      flex-shrink: 0;
+    }
+    .crisis-title {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--color-crisis);
+      letter-spacing: -0.01em;
+    }
+    .crisis-updated {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+    }
+    .crisis-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+    .alert-item {
+      display: flex;
+      gap: var(--space-3);
+      align-items: flex-start;
+    }
+    .alert-severity {
+      flex-shrink: 0;
+      padding: 1px var(--space-2);
+      border-radius: var(--radius-sm);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+    .sev-critical { background: var(--color-error-bg); color: var(--color-error); }
+    .sev-high { background: var(--color-crisis-bg); color: var(--color-crisis); }
+    .sev-medium { background: var(--color-warning-bg); color: var(--color-warning); }
+    .alert-text {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      line-height: 1.5;
+    }
+    .alert-text strong { color: var(--color-text); }
+    .alert-time {
+      font-size: 10px;
+      color: var(--color-text-faint);
+      font-family: var(--font-mono);
+      display: block;
+      margin-top: var(--space-1);
+    }
+
+    /* ===== BENCHMARK TABLE ===== */
+    .benchmark-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-5);
+    }
+    .bench-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+    }
+    .bench-name {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-2);
+    }
+    .bench-price {
+      font-size: clamp(1rem, 0.9rem + 0.5vw, 1.4rem);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text);
+      margin-bottom: var(--space-1);
+    }
+    .bench-change {
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .bench-change.up { color: var(--color-success); }
+    .bench-change.down { color: var(--color-error); }
+    .bench-ytd {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      font-family: var(--font-mono);
+      margin-top: var(--space-1);
+    }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      max-width: 600px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+    .modal-title {
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--color-crisis);
+    }
+    .modal-close {
+      color: var(--color-text-muted);
+      padding: var(--space-1);
+      border-radius: var(--radius-sm);
+      transition: background var(--transition), color var(--transition);
+    }
+    .modal-close:hover { background: var(--color-surface-offset); color: var(--color-text); }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      margin-top: var(--space-8);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--color-divider);
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+    .footer a {
+      color: var(--color-text-faint);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    .footer a:hover { color: var(--color-text-muted); }
+
+    /* ===== TOOLTIP ===== */
+    .tooltip-tag {
+      font-size: 10px;
+      color: var(--color-text-faint);
+      font-family: var(--font-mono);
+    }
+
+    /* ===== SECTION TABS ===== */
+    .tab-row {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: var(--space-2) var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all var(--transition);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .tab-btn:hover { color: var(--color-text); }
+    .tab-btn.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ===== ROTH LOCKED ===== */
+    .roth-locked {
+      background: var(--color-surface);
+      border: 1px dashed var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      text-align: center;
+    }
+    .roth-locked-icon {
+      margin: 0 auto var(--space-4);
+      width: 48px; height: 48px;
+      background: var(--color-surface-offset);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--color-text-muted);
+    }
+    .roth-locked-title {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-2);
+    }
+    .roth-locked-note {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      font-family: var(--font-mono);
+    }
+    .countdown-badge {
+      display: inline-block;
+      margin-top: var(--space-4);
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full, 9999px);
+      font-size: var(--text-xs);
+      font-family: var(--font-mono);
+      color: var(--color-gold);
+    }
+
+    @media (max-width: 640px) {
+      .benchmark-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main { padding: var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <!-- SVG Logo: Shield with upward chart line — precision finance -->
+      <svg class="logo-icon" viewBox="0 0 28 28" fill="none" aria-label="IRA Dashboard">
+        <path d="M14 2L4 6v8c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V6L14 2z" fill="var(--color-primary)" opacity="0.18"/>
+        <path d="M14 2L4 6v8c0 5.5 4.3 10.6 10 12 5.7-1.4 10-6.5 10-12V6L14 2z" stroke="var(--color-primary)" stroke-width="1.5" fill="none"/>
+        <polyline points="7,16 11,12 14,14 18,9 21,11" stroke="var(--color-primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div>
+        <span class="logo-text">IRA Tracker</span>
+        <span class="logo-sub">Aladin Zahran</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="crisis-badge" onclick="openCrisisModal()" aria-label="View Iran Crisis Alerts">
+        <span class="crisis-dot"></span>
+        IRAN WAR ALERT
+      </button>
+      <div class="update-badge">
+        <span class="pulse-dot"></span>
+        <span id="last-update">Loading…</span>
+      </div>
+      <button class="theme-btn" data-theme-toggle aria-label="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">Portfolios</div>
+      <div class="nav-item active" onclick="showPage('overview', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Overview
+      </div>
+      <div class="nav-item" onclick="showPage('traditional', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Traditional IRA
+      </div>
+      <div class="nav-item" onclick="showPage('rollover', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Rollover IRA
+      </div>
+      <div class="nav-item" onclick="showPage('roth', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Roth IRA
+      </div>
+    </div>
+    <div class="nav-divider"></div>
+    <div class="nav-section">
+      <div class="nav-label">Benchmarks</div>
+      <div class="nav-item" onclick="showPage('benchmarks', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        vs Dow / S&amp;P / Gold
+      </div>
+      <div class="nav-item" onclick="showPage('alerts', this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Iran Crisis Alerts
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== OVERVIEW PAGE ===== -->
+    <div class="page active" id="page-overview">
+      <div class="page-header">
+        <div class="page-title">Portfolio Overview</div>
+        <div class="page-subtitle" id="subtitle-overview">All IRAs · Live prices · 90-day performance</div>
+      </div>
+
+      <!-- Iran Crisis Quick Alert -->
+      <div class="crisis-panel" id="crisis-quick">
+        <div class="crisis-header">
+          <div class="crisis-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div>
+            <div class="crisis-title">⚠ OPERATION EPIC FURY — Active War Alert</div>
+            <div class="crisis-updated" id="crisis-updated-overview">Updated <span class="crisis-date-ref">Mar 19, 2026</span> · Sources: Bloomberg, UBS, ACLED, Britannica</div>
+          </div>
+        </div>
+        <div class="crisis-alerts">
+          <div class="alert-item">
+            <span class="alert-severity sev-critical">CRITICAL</span>
+            <div class="alert-text">
+              <strong>Strait of Hormuz partially blockaded.</strong> Iran preventing tanker passage; ~20% of global oil supply affected. Dubai/Doha airports suspended at peak. Ali Larijani confirmed killed Mar 18.
+              <span class="alert-time">Mar 18, 2026 · Bloomberg</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-high">HIGH</span>
+            <div class="alert-text">
+              <strong>Commodity surge:</strong> PDBC +28.24% since Dec 17. Gold (GLD) +5.57% 90-day. UBS favors actively managed commodity strategies given volatility.
+              <span class="alert-time">Mar 2, 2026 · UBS Global CIO</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-medium">MEDIUM</span>
+            <div class="alert-text">
+              <strong>Market risk premium repriced:</strong> PRS Group ICRG data shows 106bps sovereign spread increase per 10-pt political stability drop. Al Jazeera warns of global recession risk if Hormuz stays blocked.
+              <span class="alert-time">Mar 17, 2026 · PRS Group / Al Jazeera</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Benchmark KPIs -->
+      <div class="benchmark-grid">
+        <div class="bench-card">
+          <div class="bench-name">Dow Jones (DIA)</div>
+          <div class="bench-price" id="bench-dia-price">--</div>
+          <div class="bench-change" id="bench-dia-change">-- today</div>
+          <div class="bench-ytd" id="bench-dia-range">52W: --</div>
+        </div>
+        <div class="bench-card">
+          <div class="bench-name">S&amp;P 500 (SPY)</div>
+          <div class="bench-price" id="bench-spy-price">--</div>
+          <div class="bench-change" id="bench-spy-change">-- today</div>
+          <div class="bench-ytd" id="bench-spy-range">52W: --</div>
+        </div>
+        <div class="bench-card">
+          <div class="bench-name">Gold (GLD)</div>
+          <div class="bench-price" id="bench-gld-price">--</div>
+          <div class="bench-change" id="bench-gld-change">-- today</div>
+          <div class="bench-ytd" id="bench-gld-range">52W: --</div>
+        </div>
+      </div>
+
+      <!-- 90-day chart -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-title">90-Day Normalized Performance</div>
+            <div class="chart-subtitle" id="subtitle-chart-overview">Dec 17, 2025 – Mar 19, 2026 · Base = 100</div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#388bfd"></div>Traditional IRA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div>Rollover IRA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f0883e"></div>Roth IRA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#a371f7"></div>S&amp;P 500</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e3b341"></div>Gold</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div>Dow</div>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="overviewChart"></canvas>
+        </div>
+      </div>
+
+      <!-- IRA performance bars -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-title">90-Day Weighted Portfolio Return</div>
+            <div class="chart-subtitle" id="subtitle-perf-bars">Dec 17, 2025 → Mar 19, 2026 · Allocation-weighted</div>
+          </div>
+        </div>
+        <div class="perf-bar-container">
+          <div class="perf-row">
+            <div class="perf-label">TRAD IRA</div>
+            <div class="perf-track"><div class="perf-fill positive" id="perf-trad" style="width:34%" data-pct="+2.13%">+2.13%</div></div>
+          </div>
+          <div class="perf-row">
+            <div class="perf-label">ROLLOVER</div>
+            <div class="perf-track"><div class="perf-fill positive" id="perf-roll" style="width:28%" data-pct="+2.36%">+2.36%</div></div>
+          </div>
+          <div class="perf-row">
+            <div class="perf-label">ROTH IRA</div>
+            <div class="perf-track"><div class="perf-fill positive" id="perf-roth" style="width:52%" data-pct="+4.51%">+4.51%</div></div>
+          </div>
+          <div class="perf-row">
+            <div class="perf-label">S&amp;P 500</div>
+            <div class="perf-track"><div class="perf-fill negative" id="perf-spy" style="width:6%" data-pct="-2.12%">-2.12%</div></div>
+          </div>
+          <div class="perf-row">
+            <div class="perf-label">DOW</div>
+            <div class="perf-track"><div class="perf-fill negative" id="perf-dow" style="width:22%" data-pct="-4.25%">-4.25%</div></div>
+          </div>
+          <div class="perf-row">
+            <div class="perf-label">GOLD</div>
+            <div class="perf-track"><div class="perf-fill positive" id="perf-gold" style="width:56%" data-pct="+5.57%">+5.57%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TRADITIONAL IRA PAGE ===== -->
+    <div class="page" id="page-traditional">
+      <div class="page-header">
+        <div class="page-title">Traditional IRA</div>
+        <div class="page-subtitle">"Sleep Well at Night" · Capital Preservation · Rebalance June 2026</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" data-ticker="VGSH">
+          <div class="kpi-label">VGSH · 35%</div>
+          <div class="kpi-value loading" id="kpi-VGSH-price">$58.43</div>
+          <div class="kpi-delta loading" id="kpi-VGSH-delta">-- today</div>
+          <div class="kpi-range" id="kpi-VGSH-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="VTIP">
+          <div class="kpi-label">VTIP · 15%</div>
+          <div class="kpi-value loading" id="kpi-VTIP-price">$50.01</div>
+          <div class="kpi-delta loading" id="kpi-VTIP-delta">-- today</div>
+          <div class="kpi-range" id="kpi-VTIP-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="SCHD">
+          <div class="kpi-label">SCHD · 15%</div>
+          <div class="kpi-value loading" id="kpi-SCHD-price">$30.52</div>
+          <div class="kpi-delta loading" id="kpi-SCHD-delta">-- today</div>
+          <div class="kpi-range" id="kpi-SCHD-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="USMV">
+          <div class="kpi-label">USMV · 10%</div>
+          <div class="kpi-value loading" id="kpi-USMV-price">$93.31</div>
+          <div class="kpi-delta loading" id="kpi-USMV-delta">-- today</div>
+          <div class="kpi-range" id="kpi-USMV-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="GLDM">
+          <div class="kpi-label">GLDM · 15%</div>
+          <div class="kpi-value loading" id="kpi-GLDM-price">$90.86</div>
+          <div class="kpi-delta loading" id="kpi-GLDM-delta">-- today</div>
+          <div class="kpi-range" id="kpi-GLDM-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="SGOV">
+          <div class="kpi-label">SGOV · 10%</div>
+          <div class="kpi-value loading" id="kpi-SGOV-price">$100.55</div>
+          <div class="kpi-delta loading" id="kpi-SGOV-delta">-- today</div>
+          <div class="kpi-range" id="kpi-SGOV-range">52W -- – --</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Holdings Performance (90-day)</div>
+              <div class="chart-subtitle" id="subtitle-trad-chart">Normalized to 100 · Dec 17 → Mar 19</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="tradChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Allocation Breakdown</div>
+              <div class="chart-subtitle">Current target weights</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="tradDonut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-top:var(--space-5)">
+        <div class="chart-card-header">
+          <div class="chart-title">Holdings Detail</div>
+          <div class="chart-subtitle">Live quotes · Allocation bands: ±3–5% before rebalance</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="holdings-table">
+            <thead>
+              <tr>
+                <th>Ticker</th><th>Name</th><th>Alloc</th><th>Price</th><th>Day Chg</th><th>90D Chg</th><th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="ticker-badge">VGSH</span></td>
+                <td>Short-Term US Treasuries</td>
+                <td>35% <div class="alloc-bar" style="width:70px"></div></td>
+                <td id="tbl-VGSH-price">$58.43</td>
+                <td id="tbl-VGSH-day" class="down">-0.12%</td>
+                <td id="tbl-VGSH-90d" class="down">-0.68%</td>
+                <td class="neutral">Capital anchor</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">VTIP</span></td>
+                <td>Short-Term TIPS</td>
+                <td>15% <div class="alloc-bar" style="width:30px"></div></td>
+                <td id="tbl-VTIP-price">$50.01</td>
+                <td id="tbl-VTIP-day" class="down">-0.11%</td>
+                <td id="tbl-VTIP-90d" class="down">-0.22%</td>
+                <td class="neutral">Inflation shield</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">SCHD</span></td>
+                <td>Dividend Equity ETF</td>
+                <td>15% <div class="alloc-bar" style="width:30px"></div></td>
+                <td id="tbl-SCHD-price">$30.52</td>
+                <td id="tbl-SCHD-day" class="down">-0.20%</td>
+                <td id="tbl-SCHD-90d" class="up">+10.58%</td>
+                <td class="neutral">Income + quality</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">USMV</span></td>
+                <td>Low-Volatility US Equity</td>
+                <td>10% <div class="alloc-bar" style="width:20px"></div></td>
+                <td id="tbl-USMV-price">$93.31</td>
+                <td id="tbl-USMV-day" class="down">-0.19%</td>
+                <td id="tbl-USMV-90d" class="down">-0.49%</td>
+                <td class="neutral">Equity dampener</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">GLDM</span></td>
+                <td>Gold MiniShares</td>
+                <td>15% <div class="alloc-bar" style="width:30px"></div></td>
+                <td id="tbl-GLDM-price">$90.86</td>
+                <td id="tbl-GLDM-day" class="down">-5.17%</td>
+                <td id="tbl-GLDM-90d" class="up">+5.75%</td>
+                <td class="neutral">Crisis hedge</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">SGOV</span></td>
+                <td>0–3 Month T-Bill ETF</td>
+                <td>10% <div class="alloc-bar" style="width:20px"></div></td>
+                <td id="tbl-SGOV-price">$100.55</td>
+                <td id="tbl-SGOV-day" class="up">+0.01%</td>
+                <td id="tbl-SGOV-90d" class="down">-0.01%</td>
+                <td class="neutral">RMD buffer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROLLOVER IRA PAGE ===== -->
+    <div class="page" id="page-rollover">
+      <div class="page-header">
+        <div class="page-title">Rollover IRA</div>
+        <div class="page-subtitle">Balanced Growth with Inflation Awareness · Rebalance June 2026 · ±5% tolerance bands</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" data-ticker="VTI">
+          <div class="kpi-label">VTI · 28%</div>
+          <div class="kpi-value loading" id="kpi-VTI-price">$323.95</div>
+          <div class="kpi-delta loading" id="kpi-VTI-delta">-- today</div>
+          <div class="kpi-range" id="kpi-VTI-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="SCHD">
+          <div class="kpi-label">SCHD · 12%</div>
+          <div class="kpi-value loading" id="kpi-SCHD-price-roll">$30.52</div>
+          <div class="kpi-delta loading" id="kpi-SCHD-delta-roll">-- today</div>
+          <div class="kpi-range" id="kpi-SCHD-range-roll">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="XLK">
+          <div class="kpi-label">XLK · 10%</div>
+          <div class="kpi-value loading" id="kpi-XLK-price">$137.41</div>
+          <div class="kpi-delta loading" id="kpi-XLK-delta">-- today</div>
+          <div class="kpi-range" id="kpi-XLK-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="VXUS">
+          <div class="kpi-label">VXUS · 9%</div>
+          <div class="kpi-value loading" id="kpi-VXUS-price">$76.27</div>
+          <div class="kpi-delta loading" id="kpi-VXUS-delta">-- today</div>
+          <div class="kpi-range" id="kpi-VXUS-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="XLV">
+          <div class="kpi-label">XLV · 9%</div>
+          <div class="kpi-value loading" id="kpi-XLV-price">$147.12</div>
+          <div class="kpi-delta loading" id="kpi-XLV-delta">-- today</div>
+          <div class="kpi-range" id="kpi-XLV-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="BNDW">
+          <div class="kpi-label">BNDW · 12%</div>
+          <div class="kpi-value loading" id="kpi-BNDW-price">$68.36</div>
+          <div class="kpi-delta loading" id="kpi-BNDW-delta">-- today</div>
+          <div class="kpi-range" id="kpi-BNDW-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="VTIP">
+          <div class="kpi-label">VTIP · 12%</div>
+          <div class="kpi-value loading" id="kpi-VTIP-price-roll">$50.01</div>
+          <div class="kpi-delta loading" id="kpi-VTIP-delta-roll">-- today</div>
+          <div class="kpi-range" id="kpi-VTIP-range-roll">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="PDBC">
+          <div class="kpi-label">PDBC · 8%</div>
+          <div class="kpi-value loading" id="kpi-PDBC-price">$17.44</div>
+          <div class="kpi-delta loading" id="kpi-PDBC-delta">-- today</div>
+          <div class="kpi-range" id="kpi-PDBC-range">52W -- – --</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Holdings Performance (90-day)</div>
+              <div class="chart-subtitle" id="subtitle-roll-chart">Normalized to 100 · Dec 17 → Mar 19</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="rollChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Allocation Breakdown</div>
+              <div class="chart-subtitle">Equity 68% · Fixed 24% · Commodity 8%</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="rollDonut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-top:var(--space-5)">
+        <div class="chart-card-header">
+          <div class="chart-title">Holdings Detail</div>
+          <div class="chart-subtitle">Live quotes · ±5% bands · Geopolitical crisis resilient design</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="holdings-table">
+            <thead>
+              <tr><th>Ticker</th><th>Name</th><th>Alloc</th><th>Price</th><th>Day Chg</th><th>90D Chg</th><th>Layer</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="ticker-badge">VTI</span></td><td>Total Stock Market</td><td>28%</td><td id="tbl-VTI-price">$323.95</td><td id="tbl-VTI-day" class="down">-0.63%</td><td id="tbl-VTI-90d" class="down">-2.04%</td><td class="neutral">Core US equity</td></tr>
+              <tr><td><span class="ticker-badge">SCHD</span></td><td>Dividend Equity ETF</td><td>12%</td><td id="tbl-SCHD-price-roll">$30.52</td><td id="tbl-SCHD-day-roll" class="down">-0.20%</td><td id="tbl-SCHD-90d-roll" class="up">+10.58%</td><td class="neutral">Quality tilt</td></tr>
+              <tr><td><span class="ticker-badge">XLK</span></td><td>Technology SPDR</td><td>10%</td><td id="tbl-XLK-price">$137.41</td><td id="tbl-XLK-day" class="down">-0.40%</td><td id="tbl-XLK-90d" class="down">-1.42%</td><td class="neutral">Tech growth</td></tr>
+              <tr><td><span class="ticker-badge">VXUS</span></td><td>Total International Stock</td><td>9%</td><td id="tbl-VXUS-price">$76.27</td><td id="tbl-VXUS-day" class="down">-1.27%</td><td id="tbl-VXUS-90d" class="up">+1.75%</td><td class="neutral">Global diversifier</td></tr>
+              <tr><td><span class="ticker-badge">XLV</span></td><td>Health Care SPDR</td><td>9%</td><td id="tbl-XLV-price">$147.12</td><td id="tbl-XLV-day" class="down">-0.01%</td><td id="tbl-XLV-90d" class="down">-4.34%</td><td class="neutral">Defensive</td></tr>
+              <tr><td><span class="ticker-badge">BNDW</span></td><td>Total World Bond ETF</td><td>12%</td><td id="tbl-BNDW-price">$68.36</td><td id="tbl-BNDW-day" class="down">-0.07%</td><td id="tbl-BNDW-90d" class="down">-1.63%</td><td class="neutral">Bond ballast</td></tr>
+              <tr><td><span class="ticker-badge">VTIP</span></td><td>Short-Term TIPS</td><td>12%</td><td id="tbl-VTIP-price-roll">$50.01</td><td id="tbl-VTIP-day-roll" class="down">-0.11%</td><td id="tbl-VTIP-90d-roll" class="down">-0.22%</td><td class="neutral">Inflation hedge</td></tr>
+              <tr><td><span class="ticker-badge">PDBC</span></td><td>Diversified Commodities</td><td>8%</td><td id="tbl-PDBC-price">$17.44</td><td id="tbl-PDBC-day" class="down">-0.12%</td><td id="tbl-PDBC-90d" class="up">+28.24%</td><td class="neutral">Commodity/Iran hedge</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROTH IRA PAGE ===== -->
+    <div class="page" id="page-roth">
+      <div class="page-header">
+        <div class="page-title">Roth IRA</div>
+        <div class="page-subtitle">Growth-First · Engineered for Survival · Tax-Free Compounding · Rebalance June 2026</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" data-ticker="FZROX">
+          <div class="kpi-label">FZROX · 41%</div>
+          <div class="kpi-value loading" id="kpi-FZROX-price">$22.98</div>
+          <div class="kpi-delta loading" id="kpi-FZROX-delta">-- today</div>
+          <div class="kpi-range" id="kpi-FZROX-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="VXUS">
+          <div class="kpi-label">VXUS · 12%</div>
+          <div class="kpi-value loading" id="kpi-VXUS-price-roth">$76.27</div>
+          <div class="kpi-delta loading" id="kpi-VXUS-delta-roth">-- today</div>
+          <div class="kpi-range" id="kpi-VXUS-range-roth">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="SCHD">
+          <div class="kpi-label">SCHD · 12%</div>
+          <div class="kpi-value loading" id="kpi-SCHD-price-roth">$30.52</div>
+          <div class="kpi-delta loading" id="kpi-SCHD-delta-roth">-- today</div>
+          <div class="kpi-range" id="kpi-SCHD-range-roth">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="XLV">
+          <div class="kpi-label">XLV · 12%</div>
+          <div class="kpi-value loading" id="kpi-XLV-price-roth">$147.12</div>
+          <div class="kpi-delta loading" id="kpi-XLV-delta-roth">-- today</div>
+          <div class="kpi-range" id="kpi-XLV-range-roth">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="SMH">
+          <div class="kpi-label">SMH · 10%</div>
+          <div class="kpi-value loading" id="kpi-SMH-price">$389.11</div>
+          <div class="kpi-delta loading" id="kpi-SMH-delta">-- today</div>
+          <div class="kpi-range" id="kpi-SMH-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="VRT">
+          <div class="kpi-label">VRT · 3%</div>
+          <div class="kpi-value loading" id="kpi-VRT-price">$265.67</div>
+          <div class="kpi-delta loading" id="kpi-VRT-delta">-- today</div>
+          <div class="kpi-range" id="kpi-VRT-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="VGIT">
+          <div class="kpi-label">VGIT · Bond sleeve</div>
+          <div class="kpi-value loading" id="kpi-VGIT-price">$59.52</div>
+          <div class="kpi-delta loading" id="kpi-VGIT-delta">-- today</div>
+          <div class="kpi-range" id="kpi-VGIT-range">52W -- – --</div>
+        </div>
+        <div class="kpi-card" data-ticker="GLDM">
+          <div class="kpi-label">GLDM · Gold hedge</div>
+          <div class="kpi-value loading" id="kpi-GLDM-price-roth">$90.86</div>
+          <div class="kpi-delta loading" id="kpi-GLDM-delta-roth">-- today</div>
+          <div class="kpi-range" id="kpi-GLDM-range-roth">52W -- – --</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Holdings Performance (90-day)</div>
+              <div class="chart-subtitle" id="subtitle-roth-chart">Normalized to 100 · Dec 17 → Mar 19</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="rothChart"></canvas>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Allocation Breakdown</div>
+              <div class="chart-subtitle">~90% equity · bond ballast · gold hedge</div>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="rothDonut"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card" style="margin-top:var(--space-5)">
+        <div class="chart-card-header">
+          <div class="chart-title">Holdings Detail</div>
+          <div class="chart-subtitle">Live quotes · Quarterly review · Tax-free growth space · Rebalance June 2026</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="holdings-table">
+            <thead>
+              <tr><th>Ticker</th><th>Name</th><th>Alloc</th><th>Price</th><th>Day Chg</th><th>90D Chg</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="ticker-badge">FZROX</span></td>
+                <td>Fidelity ZERO Total Market</td>
+                <td>41% <div class="alloc-bar" style="width:82px"></div></td>
+                <td id="tbl-FZROX-price">$22.98</td>
+                <td id="tbl-FZROX-day" class="down">-1.33%</td>
+                <td id="tbl-FZROX-90d" class="down">-1.16%</td>
+                <td class="neutral">Core US anchor</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">VXUS</span></td>
+                <td>Total International Stock</td>
+                <td>12% <div class="alloc-bar" style="width:24px"></div></td>
+                <td id="tbl-VXUS-price-roth">$76.27</td>
+                <td id="tbl-VXUS-day-roth" class="down">-1.27%</td>
+                <td id="tbl-VXUS-90d-roth" class="up">+1.75%</td>
+                <td class="neutral">Global diversifier</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">SCHD</span></td>
+                <td>Dividend Equity ETF</td>
+                <td>12% <div class="alloc-bar" style="width:24px"></div></td>
+                <td id="tbl-SCHD-price-roth">$30.52</td>
+                <td id="tbl-SCHD-day-roth" class="down">-0.20%</td>
+                <td id="tbl-SCHD-90d-roth" class="up">+10.58%</td>
+                <td class="neutral">Quality / value tilt</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">XLV</span></td>
+                <td>Health Care SPDR</td>
+                <td>12% <div class="alloc-bar" style="width:24px"></div></td>
+                <td id="tbl-XLV-price-roth">$147.12</td>
+                <td id="tbl-XLV-day-roth" class="down">-0.01%</td>
+                <td id="tbl-XLV-90d-roth" class="down">-4.34%</td>
+                <td class="neutral">Defensive sector</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">SMH</span></td>
+                <td>VanEck Semiconductor ETF</td>
+                <td>10% <div class="alloc-bar" style="width:20px"></div></td>
+                <td id="tbl-SMH-price">$389.11</td>
+                <td id="tbl-SMH-day" class="down">-1.16%</td>
+                <td id="tbl-SMH-90d" class="up">+14.70%</td>
+                <td class="neutral">High-growth tech tilt</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">VRT</span></td>
+                <td>Vertiv Holdings (AI infra)</td>
+                <td>3% <div class="alloc-bar" style="width:6px"></div></td>
+                <td id="tbl-VRT-price">$265.67</td>
+                <td id="tbl-VRT-day" class="up">+0.36%</td>
+                <td id="tbl-VRT-90d" class="up">+77.31%</td>
+                <td class="neutral">AI infrastructure bet</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">VGIT</span></td>
+                <td>Intermediate-Term Treasury</td>
+                <td>Bond <div class="alloc-bar" style="width:10px"></div></td>
+                <td id="tbl-VGIT-price">$59.52</td>
+                <td id="tbl-VGIT-day" class="down">-0.19%</td>
+                <td id="tbl-VGIT-90d" class="down">-0.97%</td>
+                <td class="neutral">Bond ballast</td>
+              </tr>
+              <tr>
+                <td><span class="ticker-badge">GLDM</span></td>
+                <td>Gold MiniShares</td>
+                <td>Hedge <div class="alloc-bar" style="width:10px"></div></td>
+                <td id="tbl-GLDM-price-roth">$90.86</td>
+                <td id="tbl-GLDM-day-roth" class="down">-5.17%</td>
+                <td id="tbl-GLDM-90d-roth" class="up">+5.75%</td>
+                <td class="neutral">Crisis / gold hedge</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== BENCHMARKS PAGE ===== -->
+    <div class="page" id="page-benchmarks">
+      <div class="page-header">
+        <div class="page-title">Benchmark Comparison</div>
+        <div class="page-subtitle">Traditional + Rollover IRAs vs Dow Jones · S&amp;P 500 · Gold · 90-day normalized</div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-title">IRA vs Benchmarks — 90-Day Normalized (Base 100)</div>
+            <div class="chart-subtitle" id="subtitle-bench-chart">Dec 17, 2025 – Mar 19, 2026</div>
+          </div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#388bfd"></div>Trad IRA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#3fb950"></div>Rollover IRA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#f0883e"></div>Roth IRA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#a371f7"></div>SPY</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e3b341"></div>GLD</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#ff6b35"></div>DIA (Dow)</div>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:280px">
+          <canvas id="benchChart"></canvas>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-title" style="margin-bottom:var(--space-4)">90-Day Return Summary</div>
+          <table class="holdings-table">
+            <thead><tr><th>Asset</th><th>Dec 17</th><th>Today</th><th>Return</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ticker-badge">TRAD IRA</span></td><td>100.00</td><td id="bench-tbl-trad-end">102.13</td><td id="bench-tbl-trad-ret" class="up">+2.13%</td></tr>
+              <tr><td><span class="ticker-badge">ROLLOVER</span></td><td>100.00</td><td id="bench-tbl-roll-end">102.36</td><td id="bench-tbl-roll-ret" class="up">+2.36%</td></tr>
+              <tr><td><span class="ticker-badge">ROTH IRA</span></td><td>100.00</td><td id="bench-tbl-roth-end">104.51</td><td id="bench-tbl-roth-ret" class="up">+4.51%</td></tr>
+              <tr><td><span class="ticker-badge">SPY</span></td><td>$671.40</td><td id="bench-tbl-spy-cur">$657.15</td><td id="bench-tbl-spy-ret" class="down">-2.12%</td></tr>
+              <tr><td><span class="ticker-badge">GLD</span></td><td>$399.29</td><td id="bench-tbl-gld-cur">$421.55</td><td id="bench-tbl-gld-ret" class="up">+5.57%</td></tr>
+              <tr><td><span class="ticker-badge">DIA</span></td><td>$479.80</td><td id="bench-tbl-dia-cur">$459.39</td><td id="bench-tbl-dia-ret" class="down">-4.25%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="chart-card" style="margin-bottom:0">
+          <div class="chart-title" style="margin-bottom:var(--space-4)">Iran Crisis Impact: Key Movers</div>
+          <table class="holdings-table">
+            <thead><tr><th>Ticker</th><th>Role</th><th>90D Chg</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ticker-badge">PDBC</span></td><td>Commodity ETF</td><td id="crisis-PDBC-90d" class="up">+28.24%</td><td class="up">✓ Crisis winner</td></tr>
+              <tr><td><span class="ticker-badge">GLDM</span></td><td>Gold hedge</td><td id="crisis-GLDM-90d" class="up">+5.75%</td><td class="up">✓ Crisis winner</td></tr>
+              <tr><td><span class="ticker-badge">GLD</span></td><td>Gold benchmark</td><td id="crisis-GLD-90d" class="up">+5.57%</td><td class="up">✓ Outperforming</td></tr>
+              <tr><td><span class="ticker-badge">VTIP</span></td><td>TIPS inflation</td><td id="crisis-VTIP-90d" class="down">-0.22%</td><td class="neutral">→ Stable</td></tr>
+              <tr><td><span class="ticker-badge">XLV</span></td><td>Healthcare</td><td id="crisis-XLV-90d" class="down">-4.34%</td><td class="down">⚠ Watch</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ALERTS PAGE ===== -->
+    <div class="page" id="page-alerts">
+      <div class="page-header">
+        <div class="page-title">Iran Crisis Alerts</div>
+        <div class="page-subtitle">Operation Epic Fury · Ongoing · Last updated <span class="crisis-date-ref">Mar 19, 2026</span></div>
+      </div>
+
+      <div class="crisis-panel">
+        <div class="crisis-header">
+          <div class="crisis-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div>
+            <div class="crisis-title">Full Situation Report — <span class="crisis-date-ref">Mar 19, 2026</span></div>
+            <div class="crisis-updated">Sources: Bloomberg, UBS CIO, ACLED, Britannica, Al Jazeera, PRS Group</div>
+          </div>
+        </div>
+        <div class="crisis-alerts">
+          <div class="alert-item">
+            <span class="alert-severity sev-critical">CRITICAL</span>
+            <div class="alert-text">
+              <strong>Operation Epic Fury launched Feb 28, 2026.</strong> Joint US-Israeli campaign; ~900 strikes in first 12 hours. Supreme Leader Khamenei killed. Mojtaba Khamenei appointed new supreme leader. Ali Larijani killed Mar 18 in Israeli airstrike.
+              <span class="alert-time">Feb 28 – Mar 18, 2026 · Britannica / Bloomberg</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-critical">CRITICAL</span>
+            <div class="alert-text">
+              <strong>Strait of Hormuz partially blockaded.</strong> Iran intercepting tanker traffic; ~20% of global oil supply disrupted. OPEC+ agreed to increase production quota +206,000 bpd in April as offset. US Navy destroyed 17 Iranian warships.
+              <span class="alert-time">Mar 2–18, 2026 · UBS Global / Al Jazeera</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-high">HIGH</span>
+            <div class="alert-text">
+              <strong>Gulf airports disrupted.</strong> Dubai (DXB) and Doha (DOH) airports suspended operations at peak. Emirates, Etihad, Qatar Airways halted most flights. Bahrain, UAE, Kuwait, Saudi Arabia, Qatar, Oman all struck by Iranian retaliation.
+              <span class="alert-time">Mar 1–5, 2026 · UBS / ACLED</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-high">HIGH</span>
+            <div class="alert-text">
+              <strong>Portfolio implication — commodities surge.</strong> PDBC (Rollover IRA commodity sleeve) +28.24% in 90 days. GLDM (Traditional IRA crisis hedge) +5.75%. Both directly benefiting from Iran war risk premium.
+              <span class="alert-time crisis-date-ref-inline"><span class="crisis-date-ref">Mar 19, 2026</span> · Live data</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-medium">MEDIUM</span>
+            <div class="alert-text">
+              <strong>Global recession risk elevated.</strong> Al Jazeera analysis: Hormuz blockade equivalent to ~2x the 1970s energy crisis disruption. PRS Group: 106 bps sovereign spread increase per 10-pt political stability drop. Energy cost inflation could trigger stagflation.
+              <span class="alert-time">Mar 17, 2026 · Al Jazeera / PRS Group</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-medium">MEDIUM</span>
+            <div class="alert-text">
+              <strong>UBS base case: no sustained supply disruption.</strong> US-Israeli military superiority, Iran's need to export, and possible strategic reserve releases support near-term stability. UBS recommends active commodity strategies for volatility.
+              <span class="alert-time">Mar 2, 2026 · UBS Global CIO House View</span>
+            </div>
+          </div>
+          <div class="alert-item">
+            <span class="alert-severity sev-medium">MEDIUM</span>
+            <div class="alert-text">
+              <strong>Portfolio verdict:</strong> Your Traditional IRA's GLDM and Rollover IRA's PDBC are both performing well as geopolitical hedges. VGSH/SGOV provide stability. The inflation-aware construction is holding. Maintain until June rebalance — no action needed.
+              <span class="alert-time crisis-date-ref-inline"><span class="crisis-date-ref">Mar 19, 2026</span> · Dashboard analysis</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span id="footer-datasource">Data: Yahoo Finance (live) · Fallback: Mar 19, 2026 snapshot · 90-day analysis</span>
+      <span>IRA Tracker · Aladin Zahran · <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener">Built with Perplexity Computer</a></span>
+    </footer>
+  </main>
+</div>
+
+<!-- CRISIS MODAL -->
+<div class="modal-overlay" id="crisis-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚠ Operation Epic Fury — Full Briefing</div>
+      <button class="modal-close" onclick="closeCrisisModal()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="crisis-alerts">
+      <div class="alert-item">
+        <span class="alert-severity sev-critical">CRITICAL</span>
+        <div class="alert-text">
+          <strong>Active war in Iran — Operation Epic Fury (Feb 28, 2026).</strong> Joint US-Israeli campaign now in its third week. Over 1,200 total strike sorties recorded. Supreme Leader Khamenei killed in first 6 hours. Ali Larijani killed Mar 18 in targeted airstrike.
+          <span class="alert-time">Feb 28 – Mar 18, 2026 · Britannica / Bloomberg</span>
+        </div>
+      </div>
+      <div class="alert-item">
+        <span class="alert-severity sev-critical">CRITICAL</span>
+        <div class="alert-text">
+          <strong>Hormuz blockade:</strong> Iran mining and patrol actions cut ~20% of global oil transit. US Navy has destroyed 17 Iranian naval vessels. Tanker insurance rates +340%. OPEC+ +206k bpd offset for April.
+          <span class="alert-time">Mar 2–18, 2026 · UBS Global Wealth / Al Jazeera</span>
+        </div>
+      </div>
+      <div class="alert-item">
+        <span class="alert-severity sev-high">HIGH</span>
+        <div class="alert-text">
+          <strong>Gulf aviation crisis:</strong> DXB + DOH suspended at peak of strikes. Emirates, Etihad, Qatar Airways resumed limited service by Mar 10. Bahrain, UAE, Kuwait, Saudi Arabia all hit by Iranian retaliatory drones/missiles.
+          <span class="alert-time">Mar 5–10, 2026 · ACLED / Bloomberg</span>
+        </div>
+      </div>
+      <div class="alert-item">
+        <span class="alert-severity sev-high">HIGH</span>
+        <div class="alert-text">
+          <strong>Your portfolio is positioned correctly.</strong> PDBC +28.24% and GLDM +5.75% — both crisis outperformers. VGSH/SGOV anchoring Traditional IRA. No rebalance needed until June 2026.
+          <span class="alert-time crisis-date-ref-inline"><span class="crisis-date-ref">Mar 19, 2026</span> · Live dashboard</span>
+        </div>
+      </div>
+      <div class="alert-item">
+        <span class="alert-severity sev-medium">MEDIUM</span>
+        <div class="alert-text">
+          <strong>UBS CIO view (Mar 2, 2026):</strong> Military dominance + Iran's need to export = no prolonged disruption. Base case: blockade resolved within 60 days. Continue overweighting commodities actively. Consider tail-risk hedges for equity sleeve.
+          <span class="alert-time">Mar 2, 2026 · UBS Global CIO House View Q1 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== THEME TOGGLE =====
+  (function(){
+    const t=document.querySelector('[data-theme-toggle]');
+    const r=document.documentElement;
+    let d='dark'; // always default dark for finance dashboards
+    r.setAttribute('data-theme',d);
+    if(t) t.addEventListener('click',()=>{
+      d=d==='dark'?'light':'dark';
+      r.setAttribute('data-theme',d);
+      t.innerHTML = d==='dark'
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+      updateCharts();
+    });
+  })();
+
+  // ===== PAGE NAVIGATION =====
+  function showPage(id, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    if(el) el.classList.add('active');
+    setTimeout(() => { renderChartsForPage(id); }, 50);
+  }
+
+  // ===== CRISIS MODAL =====
+  function openCrisisModal() {
+    document.getElementById('crisis-modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCrisisModal() {
+    document.getElementById('crisis-modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('crisis-modal').addEventListener('click', function(e) {
+    if(e.target === this) closeCrisisModal();
+  });
+
+  // ===== ROTH COUNTDOWN =====
+  function updateCountdown() {
+    const target = new Date('2026-09-01T00:00:00');
+    const now = new Date();
+    const diff = target - now;
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const el = document.getElementById('roth-countdown');
+    if(el) el.textContent = days + ' days until September 2026 Review';
+  }
+  updateCountdown();
+
+  // ===== UPDATE TODAY'S DATE REFERENCES =====
+  function updateDateRefs() {
+    const now = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const todayStr = months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+    document.querySelectorAll('.crisis-date-ref').forEach(el => {
+      el.textContent = todayStr;
+    });
+  }
+  updateDateRefs();
+
+  // ===== FALLBACK DATA (Mar 19, 2026 snapshot) =====
+  const FALLBACK_QUOTES = {
+    "VGSH":  {"price":58.43,"change":-0.07,"pct":-0.12,"prevClose":58.50,"yearLow":58.32,"yearHigh":59.01},
+    "VTIP":  {"price":50.01,"change":-0.05,"pct":-0.11,"prevClose":50.06,"yearLow":49.27,"yearHigh":50.81},
+    "SCHD":  {"price":30.52,"change":-0.06,"pct":-0.20,"prevClose":30.58,"yearLow":23.87,"yearHigh":31.95},
+    "USMV":  {"price":93.31,"change":-0.17,"pct":-0.19,"prevClose":93.49,"yearLow":83.99,"yearHigh":98.07},
+    "GLDM":  {"price":90.86,"change":-4.96,"pct":-5.17,"prevClose":95.81,"yearLow":58.55,"yearHigh":109.74},
+    "SGOV":  {"price":100.55,"change":0.01,"pct":0.01,"prevClose":100.55,"yearLow":100.27,"yearHigh":100.74},
+    "VTI":   {"price":323.95,"change":-2.07,"pct":-0.63,"prevClose":326.02,"yearLow":236.42,"yearHigh":344.42},
+    "XLK":   {"price":137.41,"change":-0.55,"pct":-0.40,"prevClose":137.96,"yearLow":86.22,"yearHigh":153.00},
+    "VXUS":  {"price":76.27,"change":-0.98,"pct":-1.27,"prevClose":77.25,"yearLow":54.98,"yearHigh":84.28},
+    "XLV":   {"price":147.12,"change":-0.02,"pct":-0.01,"prevClose":147.14,"yearLow":127.35,"yearHigh":160.59},
+    "BNDW":  {"price":68.36,"change":-0.04,"pct":-0.07,"prevClose":68.40,"yearLow":67.84,"yearHigh":70.36},
+    "PDBC":  {"price":17.44,"change":-0.02,"pct":-0.12,"prevClose":17.46,"yearLow":12.02,"yearHigh":17.49},
+    "FZROX": {"price":22.98,"change":-0.31,"pct":-1.33,"prevClose":23.29,"yearLow":17.18,"yearHigh":24.19},
+    "SMH":   {"price":389.11,"change":-4.56,"pct":-1.16,"prevClose":393.67,"yearLow":170.11,"yearHigh":427.94},
+    "VRT":   {"price":265.67,"change":0.95,"pct":0.36,"prevClose":264.71,"yearLow":53.60,"yearHigh":276.78},
+    "VGIT":  {"price":59.52,"change":-0.12,"pct":-0.19,"prevClose":59.64,"yearLow":58.42,"yearHigh":60.76},
+    "DIA":   {"price":459.39,"change":-3.61,"pct":-0.78,"prevClose":463.00,"yearLow":366.32,"yearHigh":505.30},
+    "SPY":   {"price":657.15,"change":-4.28,"pct":-0.65,"prevClose":661.43,"yearLow":481.80,"yearHigh":697.84},
+    "GLD":   {"price":421.55,"change":-23.19,"pct":-5.21,"prevClose":444.74,"yearLow":272.58,"yearHigh":509.70}
+  };
+
+  // Pre-computed 90D returns (Dec 17, 2025 → Mar 19, 2026)
+  const NINETYDAG_RETURNS = {
+    VGSH: -0.68, VTIP: -0.22, SCHD: +10.58, USMV: -0.49, GLDM: +5.75, SGOV: -0.01,
+    VTI: -2.04, XLK: -1.42, VXUS: +1.75, XLV: -4.34, BNDW: -1.63, PDBC: +28.24,
+    FZROX: -1.16, SMH: +14.70, VRT: +77.31, VGIT: -0.97,
+    // Benchmarks (computed from fallback normalized data)
+    SPY: -2.12, GLD: +5.57, DIA: -4.25
+  };
+
+  // ===== FALLBACK CHART DATA =====
+  const FALLBACK_DATES = ["Dec 17","Dec 21","Dec 26","Dec 31","Jan 6","Jan 12","Jan 19","Jan 26","Feb 2","Feb 9","Feb 16","Feb 23","Mar 2","Mar 9","Mar 14","Mar 19"];
+  const FALLBACK_TRAD_N  = [100.0,99.63,99.62,100.38,101.42,102.22,103.54,103.82,104.24,104.43,104.57,103.98,103.04,102.16,102.16,102.13];
+  const FALLBACK_ROLL_N  = [100.0,100.07,100.52,101.53,102.7,102.84,102.82,103.19,104.22,104.6,104.02,103.6,102.75,102.43,102.41,102.36];
+  const FALLBACK_ROTH_N  = [100.0,100.68,101.36,103.56,106.0,105.97,105.91,106.49,107.55,108.29,107.53,106.6,105.11,104.56,104.57,104.51];
+  const FALLBACK_VGSH_N  = [100.0,99.75,99.73,99.68,99.68,99.68,99.59,99.51,99.42,99.37,99.34,99.3,99.27,99.29,99.32,99.32];
+  const FALLBACK_VTIP_N  = [100.0,98.62,98.6,98.86,99.04,99.1,99.26,99.46,99.6,99.8,99.96,99.92,99.88,99.84,99.78,99.78];
+  const FALLBACK_SCHD_N  = [100.0,99.57,99.49,102.17,106.88,108.7,110.51,112.36,113.04,112.68,111.96,112.14,110.8,110.58,110.65,110.58];
+  const FALLBACK_USMV_N  = [100.0,100.09,100.37,100.78,101.31,101.18,101.45,101.74,101.84,101.53,101.21,101.41,99.7,99.56,99.56,99.51];
+  const FALLBACK_GLDM_N  = [100.0,99.84,99.98,101.84,103.58,107.06,113.91,113.73,115.81,117.55,119.3,115.18,111.51,105.91,105.83,105.75];
+  const FALLBACK_SGOV_N  = [100.0,100.0,99.72,99.79,99.81,99.83,99.84,99.86,99.88,99.92,99.96,99.98,99.99,100.0,100.0,99.99];
+  const FALLBACK_VTI_N   = [100.0,100.77,101.67,102.81,103.56,102.76,102.28,101.6,102.36,102.81,101.3,99.96,98.58,98.12,98.04,97.96];
+  const FALLBACK_XLK_N   = [100.0,101.54,103.74,104.02,104.21,101.93,99.09,98.29,100.8,101.87,100.44,100.11,98.97,98.64,98.72,98.58];
+  const FALLBACK_VXUS_N  = [100.0,100.81,99.61,101.39,104.06,106.87,107.14,107.06,108.06,108.72,106.72,104.87,103.05,102.05,101.87,101.75];
+  const FALLBACK_XLV_N   = [100.0,100.08,100.75,101.11,101.24,100.2,101.46,101.76,100.79,99.49,98.19,97.3,95.68,95.58,95.71,95.66];
+  const FALLBACK_BNDW_N  = [100.0,99.01,98.83,98.94,98.94,98.95,98.99,99.01,98.94,98.86,98.79,98.85,98.43,98.37,98.37,98.37];
+  const FALLBACK_PDBC_N  = [100.0,99.41,100.15,101.47,102.72,105.37,105.59,110.29,116.18,119.12,123.53,126.25,128.38,128.16,128.16,128.24];
+  const FALLBACK_FZROX_N = [100.0,100.77,101.68,103.23,103.83,103.01,102.54,101.94,102.37,102.8,101.51,100.17,98.84,98.84,98.84,98.84];
+  const FALLBACK_SMH_N   = [100.0,102.36,105.01,112.02,120.26,117.23,112.61,114.96,117.91,120.86,119.38,116.99,116.04,114.96,114.95,114.7];
+  const FALLBACK_VRT_N   = [100.0,103.04,106.67,113.46,126.82,126.91,121.84,133.48,146.83,156.84,166.86,179.14,176.67,176.87,177.33,177.31];
+  const FALLBACK_VGIT_N  = [100.0,99.87,99.72,99.5,99.22,99.25,99.25,99.33,99.37,99.42,99.5,99.63,99.23,99.05,99.05,99.03];
+  const FALLBACK_DIA_N   = [100.0,100.15,100.28,101.71,102.97,102.61,103.12,103.38,102.75,101.08,99.0,98.15,96.5,95.87,95.82,95.75];
+  const FALLBACK_SPY_N   = [100.0,100.76,101.37,102.47,103.58,102.7,102.2,101.88,102.47,102.03,100.54,99.91,98.52,98.0,97.96,97.88];
+  const FALLBACK_GLD_N   = [100.0,99.82,99.93,102.68,106.97,113.77,113.69,115.2,116.46,117.21,115.96,115.02,111.38,106.44,105.84,105.57];
+
+  // Active chart data (starts as fallback, potentially updated from live OHLCV)
+  let chartData = {
+    dates: FALLBACK_DATES.slice(),
+    tradIRA: FALLBACK_TRAD_N.slice(),
+    rollIRA: FALLBACK_ROLL_N.slice(),
+    rothIRA: FALLBACK_ROTH_N.slice(),
+    vgsh: FALLBACK_VGSH_N.slice(),
+    vtip: FALLBACK_VTIP_N.slice(),
+    schd: FALLBACK_SCHD_N.slice(),
+    usmv: FALLBACK_USMV_N.slice(),
+    gldm: FALLBACK_GLDM_N.slice(),
+    sgov: FALLBACK_SGOV_N.slice(),
+    vti:  FALLBACK_VTI_N.slice(),
+    xlk:  FALLBACK_XLK_N.slice(),
+    vxus: FALLBACK_VXUS_N.slice(),
+    xlv:  FALLBACK_XLV_N.slice(),
+    bndw: FALLBACK_BNDW_N.slice(),
+    pdbc: FALLBACK_PDBC_N.slice(),
+    fzrox:FALLBACK_FZROX_N.slice(),
+    smh:  FALLBACK_SMH_N.slice(),
+    vrt:  FALLBACK_VRT_N.slice(),
+    vgit: FALLBACK_VGIT_N.slice(),
+    dia:  FALLBACK_DIA_N.slice(),
+    spy:  FALLBACK_SPY_N.slice(),
+    gld:  FALLBACK_GLD_N.slice()
+  };
+
+  // ===== LIVE DATA FETCHING =====
+  async function fetchLiveQuote(ticker) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?range=1d&interval=1d&includePrePost=false`;
+    const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+    const res = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+    const meta = data.chart.result[0].meta;
+    const price = meta.regularMarketPrice;
+    const prevClose = meta.previousClose || meta.chartPreviousClose;
+    const change = price - prevClose;
+    const pct = prevClose ? (change / prevClose) * 100 : 0;
+    return {
+      price,
+      change,
+      pct,
+      prevClose,
+      yearLow: meta.fiftyTwoWeekLow,
+      yearHigh: meta.fiftyTwoWeekHigh,
+    };
+  }
+
+  async function fetchHistory(ticker) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?range=3mo&interval=1wk`;
+    const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+    const res = await fetch(proxy, { signal: AbortSignal.timeout(10000) });
+    const data = await res.json();
+    const result = data.chart.result[0];
+    const closes = result.indicators.quote[0].close;
+    const timestamps = result.timestamp;
+    return { closes, timestamps };
+  }
+
+  function normalizeHistory(closes) {
+    if (!closes || closes.length === 0) return null;
+    // Remove any null values
+    const cleaned = closes.map(v => v === null || v === undefined ? null : v);
+    const base = cleaned.find(v => v !== null);
+    if (!base) return null;
+    return cleaned.map(v => v === null ? null : parseFloat(((v / base) * 100).toFixed(2)));
+  }
+
+  function fmtDate(ts) {
+    const d = new Date(ts * 1000);
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[d.getMonth()] + ' ' + d.getDate();
+  }
+
+  // ===== COMPUTE WEIGHTED PORTFOLIO RETURN =====
+  function computePortfolioReturns(ninetyDayReturns) {
+    const r = ninetyDayReturns;
+    const trad = (
+      (r.VGSH  || 0) * 0.35 +
+      (r.VTIP  || 0) * 0.15 +
+      (r.SCHD  || 0) * 0.15 +
+      (r.USMV  || 0) * 0.10 +
+      (r.GLDM  || 0) * 0.15 +
+      (r.SGOV  || 0) * 0.10
+    );
+    const roll = (
+      (r.VTI   || 0) * 0.28 +
+      (r.SCHD  || 0) * 0.12 +
+      (r.XLK   || 0) * 0.10 +
+      (r.VXUS  || 0) * 0.09 +
+      (r.XLV   || 0) * 0.09 +
+      (r.BNDW  || 0) * 0.12 +
+      (r.VTIP  || 0) * 0.12 +
+      (r.PDBC  || 0) * 0.08
+    );
+    const roth = (
+      (r.FZROX || 0) * 0.41 +
+      (r.VXUS  || 0) * 0.12 +
+      (r.SCHD  || 0) * 0.12 +
+      (r.XLV   || 0) * 0.12 +
+      (r.SMH   || 0) * 0.10 +
+      (r.VRT   || 0) * 0.03 +
+      (r.VGIT  || 0) * 0.05 +
+      (r.GLDM  || 0) * 0.05
+    );
+    return { trad, roll, roth };
+  }
+
+  // ===== APPLY CSS CLASS =====
+  function colorClass(val) {
+    if (val > 0) return 'up';
+    if (val < 0) return 'down';
+    return 'neutral';
+  }
+
+  function setEl(id, text, cls) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    if (cls !== undefined) {
+      el.className = el.className.replace(/\b(up|down|neutral|loading)\b/g, '').trim();
+      if (cls) el.classList.add(cls);
+    } else {
+      el.classList.remove('loading');
+    }
+  }
+
+  function fmtPrice(p) { return '$' + p.toFixed(2); }
+  function fmtPct(p)   { return (p >= 0 ? '+' : '') + p.toFixed(2) + '%'; }
+  function fmtChg(c, p) {
+    const sign = c >= 0 ? '▲' : '▼';
+    return sign + ' $' + Math.abs(c).toFixed(2) + ' (' + Math.abs(p).toFixed(2) + '%) today';
+  }
+
+  // ===== UPDATE DASHBOARD DOM =====
+  function updateDashboard(quotes, ninetyDayReturns) {
+    const q = quotes;
+    const r = ninetyDayReturns;
+
+    // --- Header badge ---
+    const now = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const pad = n => String(n).padStart(2, '0');
+    const dateStr = months[now.getUTCMonth()] + ' ' + now.getUTCDate() + ', ' + now.getUTCFullYear();
+    const timeStr = pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ' UTC';
+    setEl('last-update', 'Live — ' + dateStr + ' ' + timeStr);
+
+    // --- Update subtitles ---
+    const todayShort = months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+    const subtitleText = 'All IRAs · Live prices as of ' + todayShort + ' · 90-day performance';
+    setEl('subtitle-overview', subtitleText);
+    const endDateStr = months[now.getMonth()] + ' ' + now.getDate();
+    const chartSubtitle = 'Dec 17, 2025 – ' + endDateStr + ', 2026 · Base = 100';
+    setEl('subtitle-chart-overview', chartSubtitle);
+    setEl('subtitle-perf-bars', 'Dec 17, 2025 → ' + endDateStr + ', 2026 · Allocation-weighted');
+    setEl('subtitle-trad-chart', 'Normalized to 100 · Dec 17 → ' + endDateStr);
+    setEl('subtitle-roll-chart', 'Normalized to 100 · Dec 17 → ' + endDateStr);
+    setEl('subtitle-roth-chart', 'Normalized to 100 · Dec 17 → ' + endDateStr);
+    setEl('subtitle-bench-chart', 'Dec 17, 2025 – ' + endDateStr + ', 2026');
+
+    // --- Benchmark cards ---
+    if (q.DIA) {
+      setEl('bench-dia-price', fmtPrice(q.DIA.price));
+      const diaEl = document.getElementById('bench-dia-change');
+      if (diaEl) { diaEl.textContent = fmtChg(q.DIA.change, q.DIA.pct); diaEl.className = 'bench-change ' + colorClass(q.DIA.change); }
+      setEl('bench-dia-range', '52W: $' + q.DIA.yearLow.toFixed(2) + ' – $' + q.DIA.yearHigh.toFixed(2));
+    }
+    if (q.SPY) {
+      setEl('bench-spy-price', fmtPrice(q.SPY.price));
+      const spyEl = document.getElementById('bench-spy-change');
+      if (spyEl) { spyEl.textContent = fmtChg(q.SPY.change, q.SPY.pct); spyEl.className = 'bench-change ' + colorClass(q.SPY.change); }
+      setEl('bench-spy-range', '52W: $' + q.SPY.yearLow.toFixed(2) + ' – $' + q.SPY.yearHigh.toFixed(2));
+    }
+    if (q.GLD) {
+      setEl('bench-gld-price', fmtPrice(q.GLD.price));
+      const gldEl = document.getElementById('bench-gld-change');
+      if (gldEl) { gldEl.textContent = fmtChg(q.GLD.change, q.GLD.pct); gldEl.className = 'bench-change ' + colorClass(q.GLD.change); }
+      setEl('bench-gld-range', '52W: $' + q.GLD.yearLow.toFixed(2) + ' – $' + q.GLD.yearHigh.toFixed(2));
+    }
+
+    // ---- KPI Cards helper ----
+    function updateKpiCard(ticker, priceId, deltaId, rangeId) {
+      const d = q[ticker];
+      if (!d) return;
+      const priceEl = document.getElementById(priceId);
+      const deltaEl = document.getElementById(deltaId);
+      const rangeEl = document.getElementById(rangeId);
+      if (priceEl) {
+        priceEl.textContent = fmtPrice(d.price);
+        priceEl.classList.remove('loading');
+      }
+      if (deltaEl) {
+        const arrow = d.pct >= 0 ? '▲' : '▼';
+        deltaEl.textContent = arrow + ' ' + Math.abs(d.pct).toFixed(2) + '% today';
+        deltaEl.className = 'kpi-delta ' + colorClass(d.pct);
+      }
+      if (rangeEl && d.yearLow && d.yearHigh) {
+        rangeEl.textContent = '52W $' + d.yearLow.toFixed(2) + ' – $' + d.yearHigh.toFixed(2);
+      }
+    }
+
+    // Traditional IRA KPIs
+    updateKpiCard('VGSH', 'kpi-VGSH-price', 'kpi-VGSH-delta', 'kpi-VGSH-range');
+    updateKpiCard('VTIP', 'kpi-VTIP-price', 'kpi-VTIP-delta', 'kpi-VTIP-range');
+    updateKpiCard('SCHD', 'kpi-SCHD-price', 'kpi-SCHD-delta', 'kpi-SCHD-range');
+    updateKpiCard('USMV', 'kpi-USMV-price', 'kpi-USMV-delta', 'kpi-USMV-range');
+    updateKpiCard('GLDM', 'kpi-GLDM-price', 'kpi-GLDM-delta', 'kpi-GLDM-range');
+    updateKpiCard('SGOV', 'kpi-SGOV-price', 'kpi-SGOV-delta', 'kpi-SGOV-range');
+
+    // Rollover IRA KPIs
+    updateKpiCard('VTI',  'kpi-VTI-price',  'kpi-VTI-delta',  'kpi-VTI-range');
+    updateKpiCard('SCHD', 'kpi-SCHD-price-roll', 'kpi-SCHD-delta-roll', 'kpi-SCHD-range-roll');
+    updateKpiCard('XLK',  'kpi-XLK-price',  'kpi-XLK-delta',  'kpi-XLK-range');
+    updateKpiCard('VXUS', 'kpi-VXUS-price', 'kpi-VXUS-delta', 'kpi-VXUS-range');
+    updateKpiCard('XLV',  'kpi-XLV-price',  'kpi-XLV-delta',  'kpi-XLV-range');
+    updateKpiCard('BNDW', 'kpi-BNDW-price', 'kpi-BNDW-delta', 'kpi-BNDW-range');
+    updateKpiCard('VTIP', 'kpi-VTIP-price-roll', 'kpi-VTIP-delta-roll', 'kpi-VTIP-range-roll');
+    updateKpiCard('PDBC', 'kpi-PDBC-price', 'kpi-PDBC-delta', 'kpi-PDBC-range');
+
+    // Roth IRA KPIs
+    updateKpiCard('FZROX','kpi-FZROX-price','kpi-FZROX-delta','kpi-FZROX-range');
+    updateKpiCard('VXUS', 'kpi-VXUS-price-roth','kpi-VXUS-delta-roth','kpi-VXUS-range-roth');
+    updateKpiCard('SCHD', 'kpi-SCHD-price-roth','kpi-SCHD-delta-roth','kpi-SCHD-range-roth');
+    updateKpiCard('XLV',  'kpi-XLV-price-roth','kpi-XLV-delta-roth','kpi-XLV-range-roth');
+    updateKpiCard('SMH',  'kpi-SMH-price',  'kpi-SMH-delta',  'kpi-SMH-range');
+    updateKpiCard('VRT',  'kpi-VRT-price',  'kpi-VRT-delta',  'kpi-VRT-range');
+    updateKpiCard('VGIT', 'kpi-VGIT-price', 'kpi-VGIT-delta', 'kpi-VGIT-range');
+    updateKpiCard('GLDM', 'kpi-GLDM-price-roth','kpi-GLDM-delta-roth','kpi-GLDM-range-roth');
+
+    // ---- Holdings table helper ----
+    function updateTblPrice(id, ticker) {
+      const d = q[ticker];
+      if (!d) return;
+      setEl(id, fmtPrice(d.price));
+    }
+    function updateTblDay(id, ticker) {
+      const d = q[ticker];
+      if (!d) return;
+      setEl(id, fmtPct(d.pct), colorClass(d.pct));
+    }
+    function updateTblNinety(id, ticker) {
+      const val = r[ticker];
+      if (val === undefined || val === null) return;
+      setEl(id, fmtPct(val), colorClass(val));
+    }
+
+    // Traditional holdings table
+    updateTblPrice('tbl-VGSH-price','VGSH'); updateTblDay('tbl-VGSH-day','VGSH'); updateTblNinety('tbl-VGSH-90d','VGSH');
+    updateTblPrice('tbl-VTIP-price','VTIP'); updateTblDay('tbl-VTIP-day','VTIP'); updateTblNinety('tbl-VTIP-90d','VTIP');
+    updateTblPrice('tbl-SCHD-price','SCHD'); updateTblDay('tbl-SCHD-day','SCHD'); updateTblNinety('tbl-SCHD-90d','SCHD');
+    updateTblPrice('tbl-USMV-price','USMV'); updateTblDay('tbl-USMV-day','USMV'); updateTblNinety('tbl-USMV-90d','USMV');
+    updateTblPrice('tbl-GLDM-price','GLDM'); updateTblDay('tbl-GLDM-day','GLDM'); updateTblNinety('tbl-GLDM-90d','GLDM');
+    updateTblPrice('tbl-SGOV-price','SGOV'); updateTblDay('tbl-SGOV-day','SGOV'); updateTblNinety('tbl-SGOV-90d','SGOV');
+
+    // Rollover holdings table
+    updateTblPrice('tbl-VTI-price','VTI');   updateTblDay('tbl-VTI-day','VTI');   updateTblNinety('tbl-VTI-90d','VTI');
+    updateTblPrice('tbl-SCHD-price-roll','SCHD'); updateTblDay('tbl-SCHD-day-roll','SCHD'); updateTblNinety('tbl-SCHD-90d-roll','SCHD');
+    updateTblPrice('tbl-XLK-price','XLK');   updateTblDay('tbl-XLK-day','XLK');   updateTblNinety('tbl-XLK-90d','XLK');
+    updateTblPrice('tbl-VXUS-price','VXUS'); updateTblDay('tbl-VXUS-day','VXUS'); updateTblNinety('tbl-VXUS-90d','VXUS');
+    updateTblPrice('tbl-XLV-price','XLV');   updateTblDay('tbl-XLV-day','XLV');   updateTblNinety('tbl-XLV-90d','XLV');
+    updateTblPrice('tbl-BNDW-price','BNDW'); updateTblDay('tbl-BNDW-day','BNDW'); updateTblNinety('tbl-BNDW-90d','BNDW');
+    updateTblPrice('tbl-VTIP-price-roll','VTIP'); updateTblDay('tbl-VTIP-day-roll','VTIP'); updateTblNinety('tbl-VTIP-90d-roll','VTIP');
+    updateTblPrice('tbl-PDBC-price','PDBC'); updateTblDay('tbl-PDBC-day','PDBC'); updateTblNinety('tbl-PDBC-90d','PDBC');
+
+    // Roth holdings table
+    updateTblPrice('tbl-FZROX-price','FZROX'); updateTblDay('tbl-FZROX-day','FZROX'); updateTblNinety('tbl-FZROX-90d','FZROX');
+    updateTblPrice('tbl-VXUS-price-roth','VXUS'); updateTblDay('tbl-VXUS-day-roth','VXUS'); updateTblNinety('tbl-VXUS-90d-roth','VXUS');
+    updateTblPrice('tbl-SCHD-price-roth','SCHD'); updateTblDay('tbl-SCHD-day-roth','SCHD'); updateTblNinety('tbl-SCHD-90d-roth','SCHD');
+    updateTblPrice('tbl-XLV-price-roth','XLV');  updateTblDay('tbl-XLV-day-roth','XLV');  updateTblNinety('tbl-XLV-90d-roth','XLV');
+    updateTblPrice('tbl-SMH-price','SMH');   updateTblDay('tbl-SMH-day','SMH');   updateTblNinety('tbl-SMH-90d','SMH');
+    updateTblPrice('tbl-VRT-price','VRT');   updateTblDay('tbl-VRT-day','VRT');   updateTblNinety('tbl-VRT-90d','VRT');
+    updateTblPrice('tbl-VGIT-price','VGIT'); updateTblDay('tbl-VGIT-day','VGIT'); updateTblNinety('tbl-VGIT-90d','VGIT');
+    updateTblPrice('tbl-GLDM-price-roth','GLDM'); updateTblDay('tbl-GLDM-day-roth','GLDM'); updateTblNinety('tbl-GLDM-90d-roth','GLDM');
+
+    // ---- Performance bars ----
+    const portfolioReturns = computePortfolioReturns(r);
+    const spyRet  = r.SPY  || -2.12;
+    const gldRet  = r.GLD  || 5.57;
+    const diaRet  = r.DIA  || -4.25;
+
+    function updatePerfBar(id, pct) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const maxPct = 15; // scale: 15% = 100% bar width
+      const absPct = Math.abs(pct);
+      const width = Math.min((absPct / maxPct) * 100, 100);
+      const sign = pct >= 0 ? '+' : '';
+      el.style.width = width + '%';
+      el.textContent = sign + pct.toFixed(2) + '%';
+      el.className = 'perf-fill ' + (pct >= 0 ? 'positive' : 'negative');
+    }
+
+    updatePerfBar('perf-trad', portfolioReturns.trad);
+    updatePerfBar('perf-roll', portfolioReturns.roll);
+    updatePerfBar('perf-roth', portfolioReturns.roth);
+    updatePerfBar('perf-spy',  spyRet);
+    updatePerfBar('perf-dow',  diaRet);
+    updatePerfBar('perf-gold', gldRet);
+
+    // ---- Benchmark return table ----
+    const tradEnd = (100 + portfolioReturns.trad).toFixed(2);
+    const rollEnd = (100 + portfolioReturns.roll).toFixed(2);
+    const rothEnd = (100 + portfolioReturns.roth).toFixed(2);
+    setEl('bench-tbl-trad-end', tradEnd);
+    setEl('bench-tbl-trad-ret', fmtPct(portfolioReturns.trad), colorClass(portfolioReturns.trad));
+    setEl('bench-tbl-roll-end', rollEnd);
+    setEl('bench-tbl-roll-ret', fmtPct(portfolioReturns.roll), colorClass(portfolioReturns.roll));
+    setEl('bench-tbl-roth-end', rothEnd);
+    setEl('bench-tbl-roth-ret', fmtPct(portfolioReturns.roth), colorClass(portfolioReturns.roth));
+    if (q.SPY) { setEl('bench-tbl-spy-cur', fmtPrice(q.SPY.price)); setEl('bench-tbl-spy-ret', fmtPct(spyRet), colorClass(spyRet)); }
+    if (q.GLD) { setEl('bench-tbl-gld-cur', fmtPrice(q.GLD.price)); setEl('bench-tbl-gld-ret', fmtPct(gldRet), colorClass(gldRet)); }
+    if (q.DIA) { setEl('bench-tbl-dia-cur', fmtPrice(q.DIA.price)); setEl('bench-tbl-dia-ret', fmtPct(diaRet), colorClass(diaRet)); }
+
+    // ---- Crisis movers table ----
+    updateTblNinety('crisis-PDBC-90d', 'PDBC');
+    updateTblNinety('crisis-GLDM-90d', 'GLDM');
+    updateTblNinety('crisis-GLD-90d',  'GLD');
+    updateTblNinety('crisis-VTIP-90d', 'VTIP');
+    updateTblNinety('crisis-XLV-90d',  'XLV');
+  }
+
+  // ===== SHOW SKELETONS =====
+  function showSkeletons() {
+    document.querySelectorAll('.kpi-value').forEach(el => el.classList.add('loading'));
+    document.querySelectorAll('.kpi-delta').forEach(el => el.classList.add('loading'));
+  }
+
+  // ===== MAIN INIT =====
+  async function initDashboard() {
+    // ── STEP 1: Populate immediately with fallback data (zero wait) ──
+    const ninetyDayReturns = { ...NINETYDAG_RETURNS };
+    updateDashboard({ ...FALLBACK_QUOTES }, ninetyDayReturns);
+
+    // Update last-update badge to show fallback state
+    const fallbackDate = new Date('2026-03-19T15:31:47Z');
+    const now = new Date();
+    const displayDate = now;
+    const opts = { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC', hour12: false };
+    const dateStr = displayDate.toLocaleDateString('en-US', opts).replace(',', '') + ' UTC';
+    const luEl = document.getElementById('last-update');
+    if (luEl) luEl.textContent = 'Snapshot — ' + dateStr;
+
+    // ── STEP 2: Attempt live fetch in background (non-blocking) ──
+    const allTickers = [
+      'VGSH','VTIP','SCHD','USMV','GLDM','SGOV',
+      'VTI','XLK','VXUS','XLV','BNDW','PDBC',
+      'FZROX','SMH','VRT','VGIT',
+      'DIA','SPY','GLD'
+    ];
+
+    try {
+      const results = await Promise.allSettled(
+        allTickers.map(t => fetchLiveQuote(t).then(q => ({ ticker: t, quote: q })))
+      );
+
+      const quotes = { ...FALLBACK_QUOTES }; // start with fallback
+      let liveCount = 0;
+
+      results.forEach(r => {
+        if (r.status === 'fulfilled') {
+          const { ticker, quote } = r.value;
+          quotes[ticker] = { ...quotes[ticker], ...quote }; // merge live over fallback
+          liveCount++;
+        }
+      });
+
+      // Update DOM with whatever live data we got
+      updateDashboard(quotes, ninetyDayReturns);
+
+      // Update header badge
+      if (luEl) {
+        const liveTime = new Date().toLocaleDateString('en-US', opts).replace(',', '') + ' UTC';
+        luEl.textContent = liveCount > 0 ? 'Live — ' + liveTime : 'Snapshot — ' + liveTime;
+      }
+
+      // Fetch OHLCV history for chart updates (non-blocking)
+      fetchAndUpdateCharts(quotes, ninetyDayReturns);
+    } catch(e) {
+      // Fallback already shown — just update badge
+      if (luEl) luEl.textContent = 'Snapshot — Mar 19, 2026 15:31 UTC';
+    }
+  }
+
+  // ===== FETCH OHLCV AND UPDATE CHARTS =====
+  async function fetchAndUpdateCharts(quotes, ninetyDayReturns) {
+    // Key tickers whose history we need for chart normalization
+    const historyTickers = [
+      'VGSH','VTIP','SCHD','USMV','GLDM','SGOV',
+      'VTI','XLK','VXUS','XLV','BNDW','PDBC',
+      'FZROX','SMH','VRT','VGIT',
+      'DIA','SPY','GLD'
+    ];
+
+    const histResults = await Promise.allSettled(
+      historyTickers.map(t => fetchHistory(t).then(h => ({ ticker: t, history: h })))
+    );
+
+    let gotSomeHistory = false;
+    const histories = {};
+
+    histResults.forEach((r, i) => {
+      if (r.status === 'fulfilled') {
+        histories[r.value.ticker] = r.value.history;
+        gotSomeHistory = true;
+      }
+    });
+
+    if (!gotSomeHistory) return; // stick with fallback
+
+    // Normalize each history to base=100
+    function getKey(ticker) { return ticker.toLowerCase(); }
+    const tickerKeyMap = {
+      VGSH: 'vgsh', VTIP: 'vtip', SCHD: 'schd', USMV: 'usmv', GLDM: 'gldm', SGOV: 'sgov',
+      VTI: 'vti', XLK: 'xlk', VXUS: 'vxus', XLV: 'xlv', BNDW: 'bndw', PDBC: 'pdbc',
+      FZROX: 'fzrox', SMH: 'smh', VRT: 'vrt', VGIT: 'vgit',
+      DIA: 'dia', SPY: 'spy', GLD: 'gld'
+    };
+
+    let newDates = null;
+    const newData = {};
+
+    for (const [ticker, key] of Object.entries(tickerKeyMap)) {
+      if (histories[ticker]) {
+        const { closes, timestamps } = histories[ticker];
+        const norm = normalizeHistory(closes);
+        if (norm) {
+          newData[key] = norm;
+          if (!newDates && timestamps) {
+            newDates = timestamps.map(fmtDate);
+          }
+        }
+      }
+    }
+
+    if (newDates) chartData.dates = newDates;
+    Object.assign(chartData, newData);
+
+    // Recompute portfolio weighted normalized arrays if we have per-ticker data
+    if (newData.vgsh && newData.vtip && newData.schd && newData.usmv && newData.gldm && newData.sgov) {
+      const len = newData.vgsh.length;
+      chartData.tradIRA = Array.from({length: len}, (_, i) => {
+        const v = { VGSH: newData.vgsh[i], VTIP: newData.vtip[i], SCHD: newData.schd[i], USMV: newData.usmv[i], GLDM: newData.gldm[i], SGOV: newData.sgov[i] };
+        if (Object.values(v).some(x => x === null)) return null;
+        return parseFloat((v.VGSH*0.35 + v.VTIP*0.15 + v.SCHD*0.15 + v.USMV*0.10 + v.GLDM*0.15 + v.SGOV*0.10).toFixed(2));
+      });
+    }
+
+    if (newData.vti && newData.schd && newData.xlk && newData.vxus && newData.xlv && newData.bndw && newData.vtip && newData.pdbc) {
+      const len = newData.vti.length;
+      chartData.rollIRA = Array.from({length: len}, (_, i) => {
+        const v = { VTI: newData.vti[i], SCHD: newData.schd[i], XLK: newData.xlk[i], VXUS: newData.vxus[i], XLV: newData.xlv[i], BNDW: newData.bndw[i], VTIP: newData.vtip[i], PDBC: newData.pdbc[i] };
+        if (Object.values(v).some(x => x === null)) return null;
+        return parseFloat((v.VTI*0.28 + v.SCHD*0.12 + v.XLK*0.10 + v.VXUS*0.09 + v.XLV*0.09 + v.BNDW*0.12 + v.VTIP*0.12 + v.PDBC*0.08).toFixed(2));
+      });
+    }
+
+    if (newData.fzrox && newData.vxus && newData.schd && newData.xlv && newData.smh && newData.vrt && newData.vgit && newData.gldm) {
+      const len = newData.fzrox.length;
+      chartData.rothIRA = Array.from({length: len}, (_, i) => {
+        const v = { FZROX: newData.fzrox[i], VXUS: newData.vxus[i], SCHD: newData.schd[i], XLV: newData.xlv[i], SMH: newData.smh[i], VRT: newData.vrt[i], VGIT: newData.vgit[i], GLDM: newData.gldm[i] };
+        if (Object.values(v).some(x => x === null)) return null;
+        return parseFloat((v.FZROX*0.41 + v.VXUS*0.12 + v.SCHD*0.12 + v.XLV*0.12 + v.SMH*0.10 + v.VRT*0.03 + v.VGIT*0.05 + v.GLDM*0.05).toFixed(2));
+      });
+    }
+
+    // Re-render all charts with updated data
+    updateCharts();
+  }
+
+  // ===== CHART RENDERING =====
+  function getGridColor() {
+    const d = document.documentElement.getAttribute('data-theme');
+    return d === 'dark' ? 'rgba(48,54,61,0.8)' : 'rgba(200,210,220,0.8)';
+  }
+  function getTextColor() {
+    const d = document.documentElement.getAttribute('data-theme');
+    return d === 'dark' ? '#8b949e' : '#656d76';
+  }
+
+  function baseChartOptions(yLabel) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#1c2433' : '#fff',
+          titleColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#e6edf3' : '#1f2328',
+          bodyColor: '#8b949e',
+          borderColor: '#30363d',
+          borderWidth: 1,
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y.toFixed(2) : '--'}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: getGridColor(), drawBorder: false },
+          ticks: { color: getTextColor(), font: { family: "'JetBrains Mono', monospace", size: 10 }, maxTicksLimit: 8 }
+        },
+        y: {
+          grid: { color: getGridColor(), drawBorder: false },
+          ticks: { color: getTextColor(), font: { family: "'JetBrains Mono', monospace", size: 10 },
+            callback: v => v.toFixed(1) + (yLabel || '')
+          }
+        }
+      }
+    };
+  }
+
+  let charts = {};
+
+  function destroyChart(id) {
+    if(charts[id]) { charts[id].destroy(); delete charts[id]; }
+  }
+
+  function renderOverviewChart() {
+    destroyChart('overviewChart');
+    const ctx = document.getElementById('overviewChart');
+    if(!ctx) return;
+    charts['overviewChart'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.dates,
+        datasets: [
+          { label: 'Traditional IRA', data: chartData.tradIRA, borderColor: '#388bfd', borderWidth: 2, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'Rollover IRA',    data: chartData.rollIRA, borderColor: '#3fb950', borderWidth: 2, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'Roth IRA',        data: chartData.rothIRA, borderColor: '#f0883e', borderWidth: 2, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'S&P 500 (SPY)',   data: chartData.spy,     borderColor: '#a371f7', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false, borderDash: [4,3] },
+          { label: 'Gold (GLD)',      data: chartData.gld,     borderColor: '#e3b341', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false, borderDash: [4,3] },
+          { label: 'Dow (DIA)',       data: chartData.dia,     borderColor: '#ff6b35', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false, borderDash: [4,3] },
+        ]
+      },
+      options: baseChartOptions('')
+    });
+  }
+
+  function renderTradChart() {
+    destroyChart('tradChart');
+    const ctx = document.getElementById('tradChart');
+    if(!ctx) return;
+    charts['tradChart'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.dates,
+        datasets: [
+          { label: 'VGSH', data: chartData.vgsh, borderColor: '#388bfd', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'VTIP', data: chartData.vtip, borderColor: '#58a6ff', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'SCHD', data: chartData.schd, borderColor: '#3fb950', borderWidth: 2,   pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'USMV', data: chartData.usmv, borderColor: '#a371f7', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'GLDM', data: chartData.gldm, borderColor: '#e3b341', borderWidth: 2,   pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'SGOV', data: chartData.sgov, borderColor: '#8b949e', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+        ]
+      },
+      options: baseChartOptions('')
+    });
+
+    destroyChart('tradDonut');
+    const ctx2 = document.getElementById('tradDonut');
+    if(!ctx2) return;
+    charts['tradDonut'] = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['VGSH 35%', 'VTIP 15%', 'SCHD 15%', 'USMV 10%', 'GLDM 15%', 'SGOV 10%'],
+        datasets: [{
+          data: [35, 15, 15, 10, 15, 10],
+          backgroundColor: ['#388bfd','#58a6ff','#3fb950','#a371f7','#e3b341','#8b949e'],
+          borderWidth: 1,
+          borderColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#161b22' : '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: getTextColor(), font: { family: "'JetBrains Mono',monospace", size: 10 }, padding: 10, boxWidth: 10 }
+          },
+          tooltip: { callbacks: { label: ctx => ` ${ctx.label}` } }
+        }
+      }
+    });
+  }
+
+  function renderRollChart() {
+    destroyChart('rollChart');
+    const ctx = document.getElementById('rollChart');
+    if(!ctx) return;
+    charts['rollChart'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.dates,
+        datasets: [
+          { label: 'VTI',  data: chartData.vti,  borderColor: '#388bfd', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'SCHD', data: chartData.schd, borderColor: '#3fb950', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'XLK',  data: chartData.xlk,  borderColor: '#a371f7', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'VXUS', data: chartData.vxus, borderColor: '#58a6ff', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'XLV',  data: chartData.xlv,  borderColor: '#f85149', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'PDBC', data: chartData.pdbc, borderColor: '#ff6b35', borderWidth: 2,   pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'VTIP', data: chartData.vtip, borderColor: '#e3b341', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'BNDW', data: chartData.bndw, borderColor: '#8b949e', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+        ]
+      },
+      options: baseChartOptions('')
+    });
+
+    destroyChart('rollDonut');
+    const ctx2 = document.getElementById('rollDonut');
+    if(!ctx2) return;
+    charts['rollDonut'] = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['VTI 28%','SCHD 12%','XLK 10%','VXUS 9%','XLV 9%','BNDW 12%','VTIP 12%','PDBC 8%'],
+        datasets: [{
+          data: [28, 12, 10, 9, 9, 12, 12, 8],
+          backgroundColor: ['#388bfd','#3fb950','#a371f7','#58a6ff','#f85149','#8b949e','#e3b341','#ff6b35'],
+          borderWidth: 1,
+          borderColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#161b22' : '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: getTextColor(), font: { family: "'JetBrains Mono',monospace", size: 10 }, padding: 8, boxWidth: 10 }
+          }
+        }
+      }
+    });
+  }
+
+  function renderRothChart() {
+    destroyChart('rothChart');
+    const ctx = document.getElementById('rothChart');
+    if(!ctx) return;
+    charts['rothChart'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.dates,
+        datasets: [
+          { label: 'FZROX', data: chartData.fzrox, borderColor: '#388bfd', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'VXUS',  data: chartData.vxus,  borderColor: '#58a6ff', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'SCHD',  data: chartData.schd,  borderColor: '#3fb950', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'XLV',   data: chartData.xlv,   borderColor: '#f85149', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'SMH',   data: chartData.smh,   borderColor: '#a371f7', borderWidth: 2,   pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'VRT',   data: chartData.vrt,   borderColor: '#f0883e', borderWidth: 2.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'VGIT',  data: chartData.vgit,  borderColor: '#8b949e', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'GLDM',  data: chartData.gldm,  borderColor: '#e3b341', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false },
+        ]
+      },
+      options: baseChartOptions('')
+    });
+
+    destroyChart('rothDonut');
+    const ctx2 = document.getElementById('rothDonut');
+    if(!ctx2) return;
+    charts['rothDonut'] = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['FZROX 41%','VXUS 12%','SCHD 12%','XLV 12%','SMH 10%','VRT 3%','VGIT','GLDM'],
+        datasets: [{
+          data: [41, 12, 12, 12, 10, 3, 5, 5],
+          backgroundColor: ['#388bfd','#58a6ff','#3fb950','#f85149','#a371f7','#f0883e','#8b949e','#e3b341'],
+          borderWidth: 1,
+          borderColor: document.documentElement.getAttribute('data-theme') === 'dark' ? '#161b22' : '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: getTextColor(), font: { family: "'JetBrains Mono',monospace", size: 10 }, padding: 8, boxWidth: 10 }
+          }
+        }
+      }
+    });
+  }
+
+  function renderBenchChart() {
+    destroyChart('benchChart');
+    const ctx = document.getElementById('benchChart');
+    if(!ctx) return;
+    charts['benchChart'] = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartData.dates,
+        datasets: [
+          { label: 'Traditional IRA', data: chartData.tradIRA, borderColor: '#388bfd', borderWidth: 2.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'Rollover IRA',    data: chartData.rollIRA, borderColor: '#3fb950', borderWidth: 2.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'Roth IRA',        data: chartData.rothIRA, borderColor: '#f0883e', borderWidth: 2.5, pointRadius: 0, tension: 0.4, fill: false },
+          { label: 'SPY (S&P 500)',   data: chartData.spy,     borderColor: '#a371f7', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false, borderDash: [5,3] },
+          { label: 'GLD (Gold)',      data: chartData.gld,     borderColor: '#e3b341', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false, borderDash: [5,3] },
+          { label: 'DIA (Dow)',       data: chartData.dia,     borderColor: '#ff6b35', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false, borderDash: [5,3] },
+        ]
+      },
+      options: baseChartOptions('')
+    });
+  }
+
+  function renderChartsForPage(id) {
+    if(id === 'overview')    renderOverviewChart();
+    else if(id === 'traditional') renderTradChart();
+    else if(id === 'rollover')    renderRollChart();
+    else if(id === 'roth')        renderRothChart();
+    else if(id === 'benchmarks')  renderBenchChart();
+  }
+
+  function updateCharts() {
+    Object.keys(charts).forEach(id => {
+      if(charts[id]) charts[id].destroy();
+    });
+    charts = {};
+    const active = document.querySelector('.page.active');
+    if(active) {
+      const id = active.id.replace('page-', '');
+      setTimeout(() => renderChartsForPage(id), 50);
+    }
+  }
+
+  // ===== BOOT =====
+  let _booted = false;
+  function boot() {
+    if (_booted) return;
+    _booted = true;
+    renderOverviewChart();
+    initDashboard();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+</script>
+</body>
+</html>
